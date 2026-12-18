@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f7">
+    <title>Service Pulse · Operations dashboard</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="brand" href="/" aria-label="Service Pulse, all services"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Service Pulse</a>
+        <a class="top-link" href="#data-notes">Data notes <span aria-hidden="true">↘</span></a>
+      </div>
+    </header>
+    <main class="shell main">
+      <div class="page-heading">
+        <div>
+          <p class="date-label" id="review-date">Latest snapshot</p>
+          <h1>Morning overview</h1>
+          <p class="page-description" id="description"></p>
+        </div>
+        <label class="filter">Service
+          <span class="select-wrap"><select id="service-filter" disabled><option value="">All services</option></select></span>
+        </label>
+      </div>
+      <p id="load-status" role="status">Loading service data…</p>
+      <button id="retry" type="button" hidden>Retry</button>
+      <div id="dashboard" hidden>
+        <section class="focus" id="attention" aria-label="Service to investigate" hidden></section>
+        <section class="metrics" id="metrics" aria-label="Key metrics"></section>
+        <div class="analysis-grid">
+          <section class="panel trend" aria-labelledby="trend-title">
+            <div class="panel-heading">
+              <h2 id="trend-title">Error rate trend</h2>
+              <p id="chart-range"></p>
+            </div>
+            <div id="chart" class="chart"></div>
+            <div id="chart-legend" class="legend"></div>
+            <p id="chart-note" class="chart-note" hidden></p>
+          </section>
+          <section class="panel comparison" aria-labelledby="service-title">
+            <div class="panel-heading">
+              <h2 id="service-title">Service breakdown</h2>
+              <p id="table-description"></p>
+            </div>
+            <div class="table-scroll" id="service-table"></div>
+          </section>
+        </div>
+        <section class="panel data-notes" id="data-notes" aria-labelledby="notes-title">
+          <div class="panel-heading">
+            <h2 id="notes-title">Data notes</h2>
+            <p id="coverage"></p>
+          </div>
+          <details><summary>View corrections and gaps</summary><ul id="quality-notes"></ul></details>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
