@@ -209,6 +209,9 @@ async function load(service) {
   try {
     const query = service ? `?${new URLSearchParams({ service })}` : '';
     const response = await fetch(`/api/dashboard${query}`, { signal: request.signal });
+    if (!response.headers.get('content-type')?.includes('application/json')) {
+      throw new Error(`The dashboard API did not return JSON (HTTP ${response.status}).`);
+    }
     const data = await response.json();
     if (!response.ok) throw new Error(data.error);
     if (request.signal.aborted) return;

@@ -1,37 +1,22 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
-import { dashboardFor, prepareDataset } from './dashboard.js';
+import { json, methodNotAllowed } from './api/_usage-handler.js';
+import dashboard from './api/dashboard.js';
+import usage from './api/usage.js';
 
-const source = new URL('./data/service-usage.json', import.meta.url);
-const dataset = prepareDataset(JSON.parse(await readFile(source, 'utf8')));
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']]
 ]);
 
-function json(response, status, body) {
-  response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
-  response.end(JSON.stringify(body));
-}
-
 export function createDashboardServer() {
   return createServer(async (request, response) => {
-    if (request.method !== 'GET') {
-      response.setHeader('Allow', 'GET');
-      return json(response, 405, { error: 'Only GET is supported.' });
-    }
+    if (request.method !== 'GET') return methodNotAllowed(response);
     const url = new URL(request.url, 'http://localhost');
-    const service = url.searchParams.get('service')?.trim().toLowerCase() || null;
-    if (url.pathname === '/api/dashboard' || url.pathname === '/api/usage') {
-      if (service && !dataset.services.includes(service)) {
-        return json(response, 400, { error: 'Unknown service.' });
-      }
-      if (url.pathname === '/api/dashboard') return json(response, 200, dashboardFor(dataset, service));
-      const records = service ? dataset.records.filter(row => row.service === service) : dataset.records;
-      return json(response, 200, { records });
-    }
+    if (url.pathname === '/api/dashboard') return dashboard(request, response);
+    if (url.pathname === '/api/usage') return usage(request, response);
     if (!assets.has(url.pathname)) return json(response, 404, { error: 'Not found.' });
 
     const [file, type] = assets.get(url.pathname);

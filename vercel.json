@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/dashboard.js": { "includeFiles": "data/service-usage.json" },
+    "api/usage.js": { "includeFiles": "data/service-usage.json" }
+  }
+}
